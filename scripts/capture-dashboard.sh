@@ -16,8 +16,9 @@ DASHBOARD_URL_4="https://dashboard.zigbang.net/#/site/ZIGBANG/views/_17418443046
 DASHBOARD_URL_5="https://dashboard.zigbang.net/#/site/ZIGBANG/views/_17422687299480/sheet0?:iid=26"
 DASHBOARD_URL_6="https://dashboard.zigbang.net/#/site/ZIGBANG/views/BM-/sheet2?:iid=36"
 DASHBOARD_URL_7="https://dashboard.zigbang.net/#/site/ZIGBANG/views/TALK_17587047619280/sheet0?:iid=1"
-OUTPUT_DIR="$(dirname "$0")/../output/charts"
-AUTH_DIR="$(dirname "$0")/../auth"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+OUTPUT_DIR="$SCRIPT_DIR/../output/charts"
+AUTH_DIR="$SCRIPT_DIR/../auth"
 DATE=$(date +%Y%m%d_%H%M%S)
 PREFIX="${1:-chart_$DATE}"
 OUTPUT_FILE_1="1_${PREFIX}_wonobil.png"
@@ -344,11 +345,15 @@ agent-browser --session "$SESSION" set viewport 1920 1080
 # 네 번째 대시보드로 이동
 log "네 번째 대시보드로 이동 중..."
 agent-browser --session "$SESSION" open "$DASHBOARD_URL_4"
-sleep 4
+sleep 5
+
+# 페이지 로드 대기
+log "페이지 로드 대기 중..."
+agent-browser --session "$SESSION" wait 5000
 
 # 막대그래프 영역으로 스크롤
 log "막대그래프 영역으로 스크롤 중..."
-agent-browser --session "$SESSION" set viewport 1200 520
+agent-browser --session "$SESSION" set viewport 1200 620
 agent-browser --session "$SESSION" eval "
 const iframe = document.querySelector('iframe');
 const iframeDoc = iframe?.contentDocument;
@@ -356,12 +361,12 @@ if (iframeDoc) {
   const zones = Array.from(iframeDoc.querySelectorAll('.tab-zone'));
   const chartZone = zones.find(z => {
     const rect = z.getBoundingClientRect();
-    return rect.height > 400 && rect.height < 550 && rect.width > 800;
+    return rect.height > 400 && rect.height < 650 && rect.width > 800;
   });
   if (chartZone) chartZone.scrollIntoView({ block: 'start', inline: 'start' });
 }
 "
-sleep 1
+sleep 3
 
 # 스크린샷 저장
 agent-browser --session "$SESSION" screenshot "$OUTPUT_DIR/$OUTPUT_FILE_6"
@@ -487,3 +492,7 @@ log "  7. $OUTPUT_DIR/$OUTPUT_FILE_7"
 log "  8. $OUTPUT_DIR/$OUTPUT_FILE_8"
 log "  9. $OUTPUT_DIR/$OUTPUT_FILE_9"
 log "============================================"
+
+# Finder로 출력 디렉토리 열기
+log "Finder에서 캡처 폴더 열기..."
+open "$OUTPUT_DIR"
